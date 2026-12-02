@@ -105,6 +105,8 @@ with `aws_bcmdataexports_export`.
 
 When `cur_bucket_name` is set, the bucket policy denies plain-HTTP access by default (`enforce_https_only` defaults to `true` for a bucket this module creates). AWS billing report delivery is exempt via `aws:PrincipalIsAWSService`. Set `enforce_https_only = false` in the module block to disable the deny statement.
 
+AWS Integration Status uses `s3:GetBucketNotification` on the configured CUR bucket to check whether its notifications match the report files. Existing installations can pick up this read permission by upgrading the module version, running `terraform init -upgrade`, and applying the plan.
+
 ### Existing S3 bucket
 
 Use `existing_cur_bucket_name` instead of `cur_bucket_name` when the bucket already exists. The module looks the bucket up with a data source. It does not create or delete the bucket, and it does not change the bucket's lifecycle rules, ACL, or public access block. It assumes a CUR report or Data Export already writes to the bucket, so it does not create one unless you set `cur_report_enabled = true`. It manages the cross-account role, the Vantage integration, and by default the S3 event notification.
