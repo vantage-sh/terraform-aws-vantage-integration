@@ -434,6 +434,12 @@ data "aws_kms_key" "existing_cur_bucket" {
 data "aws_iam_policy_document" "vantage_cur_retrieval" {
   count = local.cur_bucket_enabled ? 1 : 0
   statement {
+    effect    = "Allow"
+    actions   = ["s3:GetBucketNotification"]
+    resources = [local.cur_bucket_arn]
+  }
+
+  statement {
     effect = "Allow"
 
     actions = [
