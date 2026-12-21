@@ -142,6 +142,14 @@ run "existing_bucket_defaults_to_no_report" {
   }
 
   assert {
+    condition = one([
+      for statement in data.aws_iam_policy_document.vantage_cur_retrieval[0].statement : statement.resources
+      if contains(statement.actions, "s3:GetBucketNotification")
+    ]) == toset(["arn:aws:s3:::existing-cur-bucket"])
+    error_message = "Notification read access should be scoped to the CUR bucket ARN."
+  }
+
+  assert {
     condition     = vantage_aws_provider.this.bucket_arn == "arn:aws:s3:::existing-cur-bucket" && vantage_aws_provider.this.cross_account_arn == "arn:aws:iam::123456789012:role/vantage_cross_account_connection"
     error_message = "The Vantage integration should be registered with the existing bucket ARN and the cross-account role."
   }
