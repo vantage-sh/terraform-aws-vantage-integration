@@ -191,6 +191,12 @@ variable "enforce_https_only" {
   }
 }
 
+variable "https_only_exempt_aws_services" {
+  type        = bool
+  default     = true
+  description = "When enforce_https_only is active, exempt AWS service principals (for example billing report delivery) from the plain-HTTP deny through aws:PrincipalIsAWSService. Set to false for a deny that applies to every principal, which some compliance checks require (for example AWS Security Hub S3.5). AWS services deliver over HTTPS, so delivery is not expected to change."
+}
+
 variable "cur_report_time_unit" {
   description = "The granularity of the cost and usage report: HOURLY or DAILY."
   type        = string

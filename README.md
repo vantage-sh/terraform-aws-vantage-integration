@@ -103,7 +103,7 @@ remove the `cur_report_additional_schema_elements` input and run
 default. Set `upgrade_to_cur_2 = true` to replace `aws_cur_report_definition`
 with `aws_bcmdataexports_export`.
 
-When `cur_bucket_name` is set, the bucket policy denies plain-HTTP access by default (`enforce_https_only` defaults to `true` for a bucket this module creates). AWS billing report delivery is exempt via `aws:PrincipalIsAWSService`. Set `enforce_https_only = false` in the module block to disable the deny statement.
+When `cur_bucket_name` is set, the bucket policy denies plain-HTTP access by default (`enforce_https_only` defaults to `true` for a bucket this module creates). AWS billing report delivery is exempt via `aws:PrincipalIsAWSService`. Set `enforce_https_only = false` in the module block to disable the deny statement. Set `https_only_exempt_aws_services = false` to remove the AWS service exemption, so the deny applies to every principal (some compliance checks, such as AWS Security Hub S3.5, require this).
 
 ### Existing S3 bucket
 

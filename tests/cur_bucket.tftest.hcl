@@ -525,3 +525,48 @@ run "invalid_prefix" {
     var.cur_report_s3_prefix,
   ]
 }
+
+run "https_exempts_aws_services_by_default" {
+  command = apply
+
+  variables {
+    existing_cur_bucket_name          = "existing-cur-bucket"
+    cur_report_enabled                = false
+    existing_cur_bucket_manage_policy = true
+    enforce_https_only                = true
+  }
+
+  assert {
+    condition = contains(flatten([
+      for statement in data.aws_iam_policy_document.existing_cur_bucket[0].statement : [
+        for c in statement.condition : c.variable
+      ] if statement.sid == "AllowSSLRequestsOnly"
+    ]), "aws:PrincipalIsAWSService")
+    error_message = "By default the HTTPS deny should exempt AWS service principals."
+  }
+}
+
+run "https_without_service_exemption" {
+  command = apply
+
+  variables {
+    existing_cur_bucket_name          = "existing-cur-bucket"
+    cur_report_enabled                = false
+    existing_cur_bucket_manage_policy = true
+    enforce_https_only                = true
+    https_only_exempt_aws_services    = false
+  }
+
+  assert {
+    condition = contains(flatten([
+      for statement in data.aws_iam_policy_document.existing_cur_bucket[0].statement : [
+        for c in statement.condition : c.variable
+      ] if statement.sid == "AllowSSLRequestsOnly"
+      ]), "aws:SecureTransport") && !contains(flatten([
+      for statement in data.aws_iam_policy_document.existing_cur_bucket[0].statement : [
+        for c in statement.condition : c.variable
+      ] if statement.sid == "AllowSSLRequestsOnly"
+    ]), "aws:PrincipalIsAWSService")
+    error_message = "With https_only_exempt_aws_services = false the deny should apply to every principal."
+  }
+}

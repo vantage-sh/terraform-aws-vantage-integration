@@ -587,10 +587,14 @@ data "aws_iam_policy_document" "vantage_cur_access" {
         values   = ["false"]
       }
 
-      condition {
-        test     = "BoolIfExists"
-        variable = "aws:PrincipalIsAWSService"
-        values   = ["false"]
+      dynamic "condition" {
+        for_each = var.https_only_exempt_aws_services ? [1] : []
+
+        content {
+          test     = "BoolIfExists"
+          variable = "aws:PrincipalIsAWSService"
+          values   = ["false"]
+        }
       }
     }
   }
@@ -737,10 +741,14 @@ data "aws_iam_policy_document" "existing_cur_bucket" {
         values   = ["false"]
       }
 
-      condition {
-        test     = "BoolIfExists"
-        variable = "aws:PrincipalIsAWSService"
-        values   = ["false"]
+      dynamic "condition" {
+        for_each = var.https_only_exempt_aws_services ? [1] : []
+
+        content {
+          test     = "BoolIfExists"
+          variable = "aws:PrincipalIsAWSService"
+          values   = ["false"]
+        }
       }
     }
   }
